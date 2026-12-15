@@ -200,3 +200,76 @@ document.querySelectorAll("#abas button").forEach((botao) => {
   botao.addEventListener("click", () => selecionarAba(botao.dataset.aba));
 });
 selecionarAba("grande");
+
+
+// ===== Parte 3: formulário e envio para o WhatsApp =====
+
+const formPedido = document.getElementById("form-pedido");
+
+// Mostra o Endereço só na Entrega (e só aí ele é obrigatório)
+// e o "Troco para" só quando o pagamento é Dinheiro
+function atualizarCamposDoFormulario() {
+  const entrega = formPedido.elements.tipo.value === "Entrega";
+  document.getElementById("campo-endereco").hidden = !entrega;
+  document.getElementById("endereco-cliente").required = entrega;
+
+  document.getElementById("campo-troco").hidden = formPedido.elements.pagamento.value !== "Dinheiro";
+}
+
+// Formata o troco: se for número (ex.: "150" ou "150,50") vira moeda; senão mantém o texto
+function formatarTroco(texto) {
+  const numero = Number(texto.replace(/[^\d,.]/g, "").replace(",", "."));
+  return numero > 0 ? formatarPreco(numero) : texto;
+}
+
+// Monta o texto do pedido no formato combinado (negrito do WhatsApp com *asteriscos*)
+function montarMensagem() {
+  const dados = formPedido.elements;
+  const totalCentavos = carrinho.reduce((soma, i) => soma + emCentavos(i.preco) * i.quantidade, 0);
+
+  const itens = carrinho.map((i) =>
+    `${i.quantidade}x ${i.descricao} - ${formatarPreco(emCentavos(i.preco) * i.quantidade / 100)}`);
+
+  let pagamento = dados.pagamento.value;
+  const troco = dados.troco.value.trim();
+  if (pagamento === "Dinheiro" && troco) pagamento += ` (troco para ${formatarTroco(troco)})`;
+
+  const linhas = [
+    `*Novo pedido - ${PIZZARIA.nome}*`,
+    "",
+    "*Itens:*",
+    ...itens,
+    "",
+    `*Total: ${formatarPreco(totalCentavos / 100)}*`,
+    "",
+    `*Cliente:* ${dados.nome.value.trim()}`,
+    `*Tipo:* ${dados.tipo.value}`
+  ];
+  if (dados.tipo.value === "Entrega") linhas.push(`*Endereço:* ${dados.endereco.value.trim()}`);
+  linhas.push(`*Pagamento:* ${pagamento}`);
+  const observacao = dados.observacao.value.trim();
+  if (observacao) linhas.push(`*Observação:* ${observacao}`);
+
+  return linhas.join("\n");
+}
+
+formPedido.addEventListener("change", atualizarCamposDoFormulario);
+
+formPedido.addEventListener("submit", (e) => {
+  e.preventDefault();
+
+  if (carrinho.length === 0) {
+    alert("Seu carrinho está vazio. Adicione itens antes de enviar o pedido.");
+    return;
+  }
+  // Mensagens nativas do navegador para os campos obrigatórios
+  if (!formPedido.reportValidity()) return;
+
+  // encodeURIComponent é necessário porque a mensagem vai dentro de uma URL:
+  // espaços, quebras de linha, acentos e símbolos (&, #, *) quebrariam ou
+  // seriam interpretados errado se não fossem convertidos para %XX.
+  const url = `https://wa.me/${PIZZARIA.whatsapp}?text=${encodeURIComponent(montarMensagem())}`;
+  window.open(url, "_blank");
+});
+
+atualizarCamposDoFormulario();
