@@ -76,8 +76,126 @@ function selecionarAba(aba) {
   renderizarAba(aba);
 }
 
+// ===== Parte 2: carrinho =====
+
+// Itens do carrinho, só em memória: { id, descricao, preco, quantidade }
+let carrinho = [];
+
+// Converte reais em centavos inteiros (evita erros de arredondamento na soma)
+function emCentavos(valor) {
+  return Math.round(valor * 100);
+}
+
+// Monta o item (id, descrição e preço) a partir dos data- do botão "Adicionar"
+function itemDoBotao(botao) {
+  const { tipo, tamanho, indice } = botao.dataset;
+  if (tipo === "pizza") {
+    const sabor = SABORES[indice];
+    return {
+      id: `${tamanho}-${indice}`,
+      descricao: `${TAMANHOS[tamanho].nome} - ${sabor.nome}`,
+      preco: sabor[tamanho]
+    };
+  }
+  const bebida = BEBIDAS[indice];
+  return { id: `bebida-${indice}`, descricao: bebida.nome, preco: bebida.preco };
+}
+
+// Adiciona o item ao carrinho: soma 1 se já existe, senão inclui com quantidade 1
+function adicionarAoCarrinho(item) {
+  const existente = carrinho.find((i) => i.id === item.id);
+  if (existente) {
+    existente.quantidade += 1;
+  } else {
+    carrinho.push({ ...item, quantidade: 1 });
+  }
+  atualizarCarrinho();
+}
+
+// Altera a quantidade de um item (+1 ou -1); ao chegar a 0, remove do carrinho
+function alterarQuantidade(id, delta) {
+  const item = carrinho.find((i) => i.id === id);
+  if (!item) return;
+  item.quantidade += delta;
+  if (item.quantidade <= 0) {
+    carrinho = carrinho.filter((i) => i.id !== id);
+  }
+  atualizarCarrinho();
+}
+
+// Dá um retorno rápido no botão clicado ("Adicionado ✓" por 1 segundo)
+function feedbackBotao(botao) {
+  botao.textContent = "Adicionado ✓";
+  botao.disabled = true;
+  setTimeout(() => {
+    botao.textContent = "Adicionar";
+    botao.disabled = false;
+  }, 1000);
+}
+
+// Atualiza a barra do rodapé, a lista do painel e o total
+function atualizarCarrinho() {
+  const totalCentavos = carrinho.reduce((soma, i) => soma + emCentavos(i.preco) * i.quantidade, 0);
+  const totalItens = carrinho.reduce((soma, i) => soma + i.quantidade, 0);
+  const total = formatarPreco(totalCentavos / 100);
+
+  // Barra fixa: só aparece quando há itens
+  const barra = document.getElementById("barra-carrinho");
+  barra.hidden = totalItens === 0;
+  document.getElementById("barra-qtd").textContent =
+    `Ver carrinho (${totalItens} ${totalItens === 1 ? "item" : "itens"})`;
+  document.getElementById("barra-total").textContent = `· ${total}`;
+
+  // Lista do painel
+  const lista = document.getElementById("lista-carrinho");
+  if (carrinho.length === 0) {
+    lista.innerHTML = '<p class="carrinho-vazio">Seu carrinho está vazio</p>';
+  } else {
+    lista.innerHTML = carrinho.map((i) => `
+      <div class="item-carrinho">
+        <div class="descricao">
+          <strong>${i.descricao}</strong>
+          <div>${formatarPreco(i.preco)}</div>
+        </div>
+        <div class="controles">
+          <button type="button" data-id="${i.id}" data-delta="-1" aria-label="Diminuir quantidade">&minus;</button>
+          <span>${i.quantidade}</span>
+          <button type="button" data-id="${i.id}" data-delta="1" aria-label="Aumentar quantidade">+</button>
+        </div>
+        <strong>${formatarPreco(emCentavos(i.preco) * i.quantidade / 100)}</strong>
+      </div>`).join("");
+  }
+  document.getElementById("btn-carrinho-qtd").textContent = totalItens;
+  document.getElementById("total-carrinho").textContent = total;
+}
+
+// Abre ou fecha o painel do carrinho
+function abrirPainel(abrir) {
+  document.getElementById("painel-carrinho").classList.toggle("aberto", abrir);
+}
+
 // Inicialização: cabeçalho, cliques nas abas e aba "grande" aberta
 preencherCabecalho();
+
+// Clique em "Adicionar" (delegação: os cards são recriados a cada troca de aba)
+document.getElementById("conteudo").addEventListener("click", (e) => {
+  const botao = e.target.closest(".btn-adicionar");
+  if (!botao) return;
+  adicionarAoCarrinho(itemDoBotao(botao));
+  feedbackBotao(botao);
+});
+
+// Botões − e + da lista do carrinho
+document.getElementById("lista-carrinho").addEventListener("click", (e) => {
+  const botao = e.target.closest("button[data-id]");
+  if (botao) alterarQuantidade(botao.dataset.id, Number(botao.dataset.delta));
+});
+
+document.getElementById("barra-carrinho").addEventListener("click", () => abrirPainel(true));
+document.getElementById("btn-carrinho").addEventListener("click", () => abrirPainel(true));
+document.getElementById("fechar-carrinho").addEventListener("click", () => abrirPainel(false));
+atualizarCarrinho();
+
 document.querySelectorAll("#abas button").forEach((botao) => {
   botao.addEventListener("click", () => selecionarAba(botao.dataset.aba));
 });

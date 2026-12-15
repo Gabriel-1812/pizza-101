@@ -42,9 +42,35 @@ textarea {
 
 /* ===== Cabeçalho ===== */
 header {
+  position: relative;
   background: var(--amarelo);
   text-align: center;
   padding: 20px 16px;
+}
+
+/* botão do carrinho, sempre visível no canto do cabeçalho */
+#btn-carrinho {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--preto);
+  color: var(--amarelo);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#btn-carrinho-qtd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--vermelho);
+  color: var(--branco);
+  text-align: center;
 }
 
 #logo {
