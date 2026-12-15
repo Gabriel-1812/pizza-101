@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pizza 101 | Cardápio</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header>
+    <img src="img/logo.webp" alt="Logo da Pizza 101" id="logo">
+    <h1>Pizza 101</h1>
+    <p id="endereco"></p>
+    <p id="horario"></p>
+    <p id="tempo-entrega"></p>
+    <p id="tempo-retirada"></p>
+  </header>
+
+  <section id="avisos" aria-label="Avisos">
+    <ul></ul>
+  </section>
+
+  <nav id="abas" aria-label="Categorias do cardápio">
+    <button type="button" data-aba="grande">Pizza Grande</button>
+    <button type="button" data-aba="pequena">Pizza Pequena</button>
+    <button type="button" data-aba="bebidas">Bebidas</button>
+  </nav>
+
+  <main id="conteudo"></main>
+
+  <button type="button" id="barra-carrinho" hidden>
+    <span id="barra-qtd"></span>
+    <span id="barra-total"></span>
+  </button>
+
+  <section id="painel-carrinho" hidden aria-label="Carrinho">
+    <button type="button" id="fechar-carrinho" aria-label="Fechar carrinho">&times;</button>
+    <h2>Seu carrinho</h2>
+
+    <div id="lista-carrinho"></div>
+    <p>Total: <strong id="total-carrinho"></strong></p>
+
+    <form id="form-pedido">
+      <div>
+        <label for="nome">Nome</label>
+        <input type="text" id="nome" name="nome" required>
+      </div>
+
+      <fieldset>
+        <legend>Tipo de pedido</legend>
+        <label for="tipo-entrega">
+          <input type="radio" id="tipo-entrega" name="tipo" value="Entrega" required> Entrega
+        </label>
+        <label for="tipo-retirada">
+          <input type="radio" id="tipo-retirada" name="tipo" value="Retirada"> Retirada
+        </label>
+      </fieldset>
+
+      <div id="campo-endereco">
+        <label for="endereco-cliente">Endereço</label>
+        <input type="text" id="endereco-cliente" name="endereco">
+      </div>
+
+      <div>
+        <label for="pagamento">Pagamento</label>
+        <select id="pagamento" name="pagamento" required>
+          <option value="">Selecione...</option>
+          <option value="Pix">Pix</option>
+          <option value="Cartão de crédito">Cartão de crédito</option>
+          <option value="Cartão de débito">Cartão de débito</option>
+          <option value="Dinheiro">Dinheiro</option>
+        </select>
+      </div>
+
+      <div id="campo-troco">
+        <label for="troco">Troco para</label>
+        <input type="text" id="troco" name="troco">
+      </div>
+
+      <div>
+        <label for="observacao">Observação</label>
+        <textarea id="observacao" name="observacao" rows="3"></textarea>
+      </div>
+
+      <button type="submit">Enviar pedido pelo WhatsApp</button>
+    </form>
+  </section>
+
+  <footer>
+    <p>© Pizza 101 - Projeto de Extensão UMJ</p>
+  </footer>
+
+  <script src="js/dados.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
