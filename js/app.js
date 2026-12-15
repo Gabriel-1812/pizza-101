@@ -86,6 +86,21 @@ function emCentavos(valor) {
   return Math.round(valor * 100);
 }
 
+// Subtotal de um item, em centavos
+function subtotalEmCentavos(item) {
+  return emCentavos(item.preco) * item.quantidade;
+}
+
+// Total do carrinho, em centavos
+function totalEmCentavos() {
+  return carrinho.reduce((soma, i) => soma + subtotalEmCentavos(i), 0);
+}
+
+// Formata um valor em centavos como moeda (ex.: 10648 -> "R$ 106,48")
+function formatarCentavos(centavos) {
+  return formatarPreco(centavos / 100);
+}
+
 // Monta o item (id, descrição e preço) a partir dos data- do botão "Adicionar"
 function itemDoBotao(botao) {
   const { tipo, tamanho, indice } = botao.dataset;
@@ -124,20 +139,20 @@ function alterarQuantidade(id, delta) {
 }
 
 // Dá um retorno rápido no botão clicado ("Adicionado ✓" por 1 segundo)
+// O botão continua ativo para permitir toques seguidos (ex.: 2 pizzas iguais);
+// cada toque reinicia o temporizador.
 function feedbackBotao(botao) {
   botao.textContent = "Adicionado ✓";
-  botao.disabled = true;
-  setTimeout(() => {
+  clearTimeout(botao.temporizador);
+  botao.temporizador = setTimeout(() => {
     botao.textContent = "Adicionar";
-    botao.disabled = false;
   }, 1000);
 }
 
 // Atualiza a barra do rodapé, a lista do painel e o total
 function atualizarCarrinho() {
-  const totalCentavos = carrinho.reduce((soma, i) => soma + emCentavos(i.preco) * i.quantidade, 0);
   const totalItens = carrinho.reduce((soma, i) => soma + i.quantidade, 0);
-  const total = formatarPreco(totalCentavos / 100);
+  const total = formatarCentavos(totalEmCentavos());
 
   // Barra fixa: só aparece quando há itens
   const barra = document.getElementById("barra-carrinho");
@@ -162,7 +177,7 @@ function atualizarCarrinho() {
           <span>${i.quantidade}</span>
           <button type="button" data-id="${i.id}" data-delta="1" aria-label="Aumentar quantidade">+</button>
         </div>
-        <strong>${formatarPreco(emCentavos(i.preco) * i.quantidade / 100)}</strong>
+        <strong>${formatarCentavos(subtotalEmCentavos(i))}</strong>
       </div>`).join("");
   }
   document.getElementById("btn-carrinho-qtd").textContent = totalItens;
@@ -225,10 +240,8 @@ function formatarTroco(texto) {
 // Monta o texto do pedido no formato combinado (negrito do WhatsApp com *asteriscos*)
 function montarMensagem() {
   const dados = formPedido.elements;
-  const totalCentavos = carrinho.reduce((soma, i) => soma + emCentavos(i.preco) * i.quantidade, 0);
-
   const itens = carrinho.map((i) =>
-    `${i.quantidade}x ${i.descricao} - ${formatarPreco(emCentavos(i.preco) * i.quantidade / 100)}`);
+    `${i.quantidade}x ${i.descricao} - ${formatarCentavos(subtotalEmCentavos(i))}`);
 
   let pagamento = dados.pagamento.value;
   const troco = dados.troco.value.trim();
@@ -240,7 +253,7 @@ function montarMensagem() {
     "*Itens:*",
     ...itens,
     "",
-    `*Total: ${formatarPreco(totalCentavos / 100)}*`,
+    `*Total: ${formatarCentavos(totalEmCentavos())}*`,
     "",
     `*Cliente:* ${dados.nome.value.trim()}`,
     `*Tipo:* ${dados.tipo.value}`

@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pizza 101 | Cardápio</title>
+  <link rel="icon" href="img/logo.webp" type="image/webp">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -47,7 +48,7 @@
     <form id="form-pedido">
       <div>
         <label for="nome">Nome</label>
-        <input type="text" id="nome" name="nome" required>
+        <input type="text" id="nome" name="nome" autocomplete="name" required>
       </div>
 
       <fieldset>
@@ -62,7 +63,7 @@
 
       <div id="campo-endereco">
         <label for="endereco-cliente">Endereço</label>
-        <input type="text" id="endereco-cliente" name="endereco">
+        <input type="text" id="endereco-cliente" name="endereco" autocomplete="street-address">
       </div>
 
       <div>
@@ -78,7 +79,7 @@
 
       <div id="campo-troco">
         <label for="troco">Troco para</label>
-        <input type="text" id="troco" name="troco">
+        <input type="text" id="troco" name="troco" inputmode="decimal">
       </div>
 
       <div>
